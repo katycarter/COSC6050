@@ -1,0 +1,4 @@
+mygene
+numpy
+pandas
+streamlit
