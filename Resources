@@ -1,4 +1,18 @@
 https://docs.mygene.info/projects/mygene-py/en/latest/# mygene python library info
+More info on what can be pulled with mygene:
+https://docs.mygene.info/en/latest/doc/data.html
+http://mygene.info/v3/metadata
+https://mygene.info/v3/query
+https://docs.mygene.info/en/latest/doc/query_service.html#available-fields
+https://docs.mygene.info/en/latest/doc/data.html#species
+https://docs.mygene.info/en/latest/doc/query_service.html?utm_source=chatgpt.com#batch-queries-via-post
+
+Docs provided jupyter notebook with mygene:
+https://nbviewer.org/gist/newgene/6771106
+
 https://biopython.org/docs/dev/Tutorial/chapter_entrez.html # biopython info
+
+Streamlit provided notebook:
+https://docs.streamlit.io/get-started/fundamentals/main-concepts
 
 
