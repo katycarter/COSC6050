@@ -161,8 +161,16 @@ if which_tool == 'Single gene lookup':
         st.subheader("Gene name and Entrez ID:")
         st.write(f'The gene name for **{gene_symbol}** is **{gene_name}**.')
         st.write(f'The Entrez ID for **{gene_symbol}** is **{gene_entrez}**.')
-# Otherwise, the csv loader option will be started (this part needs to be developed further)
+# Otherwise, the csv loader option will be started
 elif which_tool == 'CSV loader':
     'Welcome to the CSV loader function.'
+    # Extracting gene symbols from the user's sorted dataframe -- this may need to me modified if the user does not have gene symbols
+    # in the df (maybe they are entrez ids)
+    gene_symbols = df_sorted[gene_col]
+    # Performing a batch query on those symbols and having the results exist as a dataframe (this takes a couple of min)
+    df_res = mg.querymany(gene_symbols, scopes = 'symbol', fields = 'name, entrezgene', as_dataframe = True)
+    # Displaying that information for the user in a table format
+    st.subheader("Gene names and Entrez IDs for each gene:")
+    st.table(df_res)
 
 
