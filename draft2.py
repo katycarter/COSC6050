@@ -83,7 +83,7 @@ def parquet_builder():
     # create a lowersymbol column which has all lowercase letters from the gene symbol. This allows easier lookup
     geneList['lowerSymbol'] = geneList['symbol'].str.casefold()
     # assemble parquet filename
-    db_file_name = f"{species}_{todayDate.date()}"
+    db_file_name = f"{species_select}_{todayDate.date()}"
     # write parquet db to file
     geneList.to_parquet(db_file_name + ".parquet")
 # Note that the above function is created but never called, will need to build the logic that implements it
@@ -143,7 +143,26 @@ df_sorted = df.sort_values(by = sort_col)
 'Here are some rows from your sorted file, sorted by increasing', sort_col, ':'
 st.dataframe(df_sorted.head())
 
-
-
+# If the user chose the single gene lookup option, it will prompt them to type in which gene they'd like to look at
+if which_tool == 'Single gene lookup':
+    'Welcome to the single gene lookup function.'
+    'Please enter the gene symbol you would like to look up.'
+    gene_symbol = st.text_input('Gene symbol:')
+    if gene_symbol:
+        # Reports back to show it worked
+        'You entered ', gene_symbol, 'for single gene lookup.'
+        # Grabs the mygene information for this gene
+        gene_res = mg.query(q = gene_symbol, species = species_select, fields = 'name,entrezgene', size = 1)
+        # Extracting the first hit's gene name
+        first_hit = gene_res['hits'][0]
+        gene_name = first_hit.get('name', 'Unknown Name')
+        gene_entrez = first_hit.get('entrezgene')
+        # Displaying that information for the user
+        st.subheader("Gene name and Entrez ID:")
+        st.write(f'The gene name for **{gene_symbol}** is **{gene_name}**.')
+        st.write(f'The Entrez ID for **{gene_symbol}** is **{gene_entrez}**.')
+# Otherwise, the csv loader option will be started (this part needs to be developed further)
+elif which_tool == 'CSV loader':
+    'Welcome to the CSV loader function.'
 
 
