@@ -4,60 +4,95 @@ import mygene
 mg = mygene.MyGeneInfo()
 import streamlit as st
 from pathlib import Path
+from datetime import datetime
 
-# note: must run streamlit from terminal: streamlit run draft1.py
+# note: must run streamlit from terminal with this command: streamlit run draft1.py
 # Note: must save file before running again for changes to occur
 
 # Eventually should get rid of this, bring it in manually for simplicity now:
 df = pd.read_csv("Mouse_DEG_list.csv")
 
-# Prompt user for which species they want to lookup
-# this commented chunk can be used in the future to find parquet files and then we can list them here
-# dir_path = Path(".")
-# parquet_files = list(dir_path.glob("*.parquet"))
-# parquet_files_names = [path.stem for path in parquet_files]
 
-# for now just use set options:
-parquet_files_names = ["Mouse", "Human"]
+
+
+# Prompt user for which species they want to lookup based on existing parquet files
+# Set the path - currently not nested, we'll probably want to change this in the future
+dir_path = Path(".")
+# get the list of parquet files in the directory
+parquet_files = list(dir_path.glob("*.parquet"))
+# get the names without the extension
+parquet_files_names = [path.stem for path in parquet_files]
+# This will split the parquet file names into the species (first component) and the date assembled(second component)
+parquet_files_names_parts = [item.split("_") for item in parquet_files_names]
+# This will pull the first part of each component so we get just the species
+parquet_species_available = [parquet_files_names_parts[part][0] for part in range(len(parquet_files_names_parts))]
+# prompt the user for a species selection based on what is available from above
 species_select = st.selectbox(
     "Which species is your data from?",
-    parquet_files_names
+    parquet_species_available
 )
+# This does nothing, just reports back to show that it works
 'You selected: ', species_select
 
-# Insert logic here where species_select is used to choose the correct parquet file
-# Note that we'll want to change this with a glob of some kind to account for date in the 
-# name of parquet assembly when that is working properly
-#ref_file = pd.read_parquet(species_select + ".parquet")
+# We will need to move this logic around a bit  - see below about updating database...
+# based on the species selection from the user, find a match in parquet files
+ref_path = list(Path(".").glob(f"{species_select}_*.parquet"))
+# import the matching parquet file for reference
+ref = pd.DataFrame(pd.read_parquet(ref_path))
 
 
 
-# Put in an update logic here
-# Save parquet files with a date in the name - will require glob to extract date above
-# Should build a class for assembling the parquet files that can be called here
-#class parquet_builder:
-    # do we need def __init__ for this class?
-    #def update(species_select, date?)
-    # maybe first do a date check to compare todays date to the date given by the old parquet file?
-    # genes should be a list of all known gene names for whatever species is being
-    # Should ONLY be genes in the first col of this df when created
-    # Unclear to my why multiple subsets required, but this does work - look into this
-    #genes = pd.read_csv(species_select + "_genelist.csv", usecols=[0])
-    #genes = genes.iloc[:,0]
-    #new_parquet = mg.querymany(genes, 
-    #                   scopes = 'symbol, entrezgene, ensembl.gene, name', 
-    #                   fields=['name', 'entrezgene', 'ensembl.gene', 'summary'], 
-    #                   species = species_select)
 
-    # write new file with the date attached to the file name, and the species
-    # delete old file?? - not sure how to implement this - maybe need a glob check?
+# Update the database files
+# Note that this function works, but the logic is not quite right. As is, we have already selected the reference file,
+# Need to wrap the previous chunk and the update chunk below into a while true loop in order to not select the ref 
+# file above, and rather select it after the user has chosen not to update (whether or not they have already updated once)
+# might be nice to eventually make this only offer to update after x amount of days, rather than always offering
 
+# match the selected species back to the date part so we can print when it was last created
+match = next(
+    part for part in parquet_files_names_parts
+    if part[0].casefold() == species_select.casefold()
+)
+# select only the date portion of the seletion
+date_of_db_creation = match[1]
+# For now just post the prompts, will need to fill out streamlit selections later
+"Date of last" , species_select,  "database creation:", date_of_db_creation
+"Do you want to update? Warning, this can take a while..."
+
+# function for creating parquet database
+# this will delete the old file that has been selected by the user already and generate a new one with the species_date format
+def parquet_builder():
+    # set database to delete
+    toDelete = Path(ref_path)
+    # Deletes the file; missing_ok=True prevents an error if the file doesn't exist
+    toDelete.unlink(missing_ok=True)
+    # get today's date
+    todayDate = datetime.now()
+
+    # get ALL genes for the species selected, this will take a while to run!
+    # seriously - this query takes about 5 minutes at minimum!
+    res = mg.query(
+        "*",
+        species=species_select,
+        fields="symbol,name,summary,entrezgene,taxid,type_of_gene",
+        fetch_all=True,
+    )
+    # convert to a df
+    geneList = pd.DataFrame(res)
+    # create a lowersymbol column which has all lowercase letters from the gene symbol. This allows easier lookup
+    geneList['lowerSymbol'] = geneList['symbol'].str.casefold()
+    # assemble parquet filename
+    db_file_name = f"{species}_{todayDate.date()}"
+    # write parquet db to file
+    geneList.to_parquet(db_file_name + ".parquet")
+# Note that the above function is created but never called, will need to build the logic that implements it
 
 
 
 
 # Insert logic here for selection of tool - CSV tool, or single gene lookup?
-# Not sure about this structure...
+# Not sure about this structure, will probably need to create classes for csv loader and single gene lookup
 currentTools = ["Single gene lookup", "CSV loader"]
 which_tool = st.selectbox(
     "Which tool do you want to use?",
@@ -65,7 +100,21 @@ which_tool = st.selectbox(
 )
 'You selected: ', which_tool
 
+
+
 # Insert logic here for driving different tools - do we want to wrap read csv and single gene lookup into their own class?
+
+
+# Insert logic here for User inputting gene symbols
+# need to catch/try in case there is no match in the database
+# take user input with .casefold() in order to set them to all lowercase. Make sure we are matching to the 'lowerSymbol' col
+# This col is created so that the gene symbol is always lowercase for simpler lookup. see parquet_builder above.
+
+
+
+# Insert logic here for matching the user input gene symbol or ID to the database selected
+# Print the information from the selected database here
+# wrap all this in while true so user can enter multiple genes in a row.
 
 
 # Insert logic here for selection of the column that represents gene names
