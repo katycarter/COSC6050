@@ -148,24 +148,21 @@ class Lookup:
 # Defining a gene lookup method from the parquet file (df) defined as 'ref' earlier
     def lookup_name(gene_symbol):
         hits = ref[ref['symbol'].astype['string'].str.strip().str.casefold()] == str(gene_symbol).strip().casefold()
-        first_hit = ['hits'][0]
-        gene_name = first_hit.get('name', 'Unknown Name')
+        gene_name = hits.iloc[0].get('name', 'Unknown Name')
         # If this is empty, return 'None found'
         if len(gene_name) == 0:
             gene_name = 'None found'
         return gene_name
     def lookup_entrez(gene_symbol):
         hits = ref[ref['symbol'].astype['string'].str.strip().str.casefold()] == str(gene_symbol).strip().casefold()
-        first_hit = ['hits'][0]
-        gene_entrez = first_hit.get('entrezgene')
+        gene_entrez = hits.iloc[0].get('entrezgene')
         # If this is empty, return 'None found'
         if len(gene_entrez) == 0:
             gene_entrez = 'None found'
         return gene_entrez
     def lookup_summary(gene_symbol):
         hits = ref[ref['symbol'].astype['string'].str.strip().str.casefold()] == str(gene_symbol).strip().casefold()
-        first_hit = ['hits'][0]
-        gene_summary = first_hit.get('summary')
+        gene_summary = hits.iloc[0].get('summary')
         # If this is empty, return 'None found'
         if len(gene_summary) == 0:
             gene_summary = 'None found'
