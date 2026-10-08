@@ -143,6 +143,37 @@ df_sorted = df.sort_values(by = sort_col)
 'Here are some rows from your sorted file, sorted by increasing', sort_col, ':'
 st.dataframe(df_sorted.head())
 
+# Creating a class lookup
+class Lookup:
+# Defining a gene lookup method from the parquet file (df) defined as 'ref' earlier
+    def lookup_name(gene_symbol):
+        hits = ref[ref['symbol'].astype['string'].str.strip().str.casefold()] == str(gene_symbol).strip().casefold()
+        first_hit = ['hits'][0]
+        gene_name = first_hit.get('name', 'Unknown Name')
+        # If this is empty, return 'None found'
+        if len(gene_name) == 0:
+            gene_name = 'None found'
+        return gene_name
+    def lookup_entrez(gene_symbol):
+        hits = ref[ref['symbol'].astype['string'].str.strip().str.casefold()] == str(gene_symbol).strip().casefold()
+        first_hit = ['hits'][0]
+        gene_entrez = first_hit.get('entrezgene')
+        # If this is empty, return 'None found'
+        if len(gene_entrez) == 0:
+            gene_entrez = 'None found'
+        return gene_entrez
+    def lookup_summary(gene_symbol):
+        hits = ref[ref['symbol'].astype['string'].str.strip().str.casefold()] == str(gene_symbol).strip().casefold()
+        first_hit = ['hits'][0]
+        gene_summary = first_hit.get('summary')
+        # If this is empty, return 'None found'
+        if len(gene_summary) == 0:
+            gene_summary = 'None found'
+        return gene_summary
+
+# Creating an instance of that 'Lookup' class
+look = Lookup()
+
 # If the user chose the single gene lookup option, it will prompt them to type in which gene they'd like to look at
 if which_tool == 'Single gene lookup':
     'Welcome to the single gene lookup function.'
@@ -151,26 +182,27 @@ if which_tool == 'Single gene lookup':
     if gene_symbol:
         # Reports back to show it worked
         'You entered ', gene_symbol, 'for single gene lookup.'
-        # Grabs the mygene information for this gene
-        gene_res = mg.query(q = gene_symbol, species = species_select, fields = 'name,entrezgene', size = 1)
-        # Extracting the first hit's gene name
-        first_hit = gene_res['hits'][0]
-        gene_name = first_hit.get('name', 'Unknown Name')
-        gene_entrez = first_hit.get('entrezgene')
+        # Grabs the reference parquet file information for this gene
+        gene_name = look.lookup_name(gene_symbol)
+        gene_entrez = look.lookup_entrez(gene_symbol)
+        gene_summary = look.lookup_summary(gene_symbol)
         # Displaying that information for the user
-        st.subheader("Gene name and Entrez ID:")
+        st.subheader("Gene name, Entrez ID, and gene summary:")
         st.write(f'The gene name for **{gene_symbol}** is **{gene_name}**.')
         st.write(f'The Entrez ID for **{gene_symbol}** is **{gene_entrez}**.')
+        st.write(f'The summary for **{gene_symbol}** is **{gene_summary}**.')
 # Otherwise, the csv loader option will be started
 elif which_tool == 'CSV loader':
     'Welcome to the CSV loader function.'
     # Extracting gene symbols from the user's sorted dataframe -- this may need to me modified if the user does not have gene symbols
-    # in the df (maybe they are entrez ids)
+    # in the df (e.g. maybe they are entrez ids)
     gene_symbols = df_sorted[gene_col]
-    # Performing a batch query on those symbols and having the results exist as a dataframe (this takes a couple of min)
-    df_res = mg.querymany(gene_symbols, scopes = 'symbol', fields = 'name, entrezgene', as_dataframe = True)
+    length_of_parquet = len(df_sorted)
+    # Performing the same functions for every row of the file, storing it in a dataframe column
+    df_sorted['gene name'] = df_sorted[gene_col].apply(look.lookup_name)
+    df_sorted['gene entrez'] = df_sorted[gene_col].apply(look.lookup_entrez)
+    df_sorted['gene summary'] = df_sorted[gene_col].apply(look.lookup_summary)
     # Displaying that information for the user in a table format
-    st.subheader("Gene names and Entrez IDs for each gene:")
-    st.table(df_res)
-
-
+    st.subheader("The csv with added columns for gene names, entrez IDs, and gene summaries:")
+    st.dataframe(df_sorted.head())
+    
