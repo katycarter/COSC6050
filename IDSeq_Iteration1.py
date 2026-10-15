@@ -101,7 +101,7 @@ def parquet_builder():
     geneList["lowerSymbol"] = geneList["symbol"].str.casefold()
 
     # Assemble the Parquet filename.
-    db_file_name = f"{species}_{todayDate.date()}"
+    db_file_name = f"{species_select}_{todayDate.date()}"
 
     # Write the database to a Parquet file.
     geneList.to_parquet(db_file_name + ".parquet")
