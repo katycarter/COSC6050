@@ -53,6 +53,8 @@ elif which_tool == "Ortholog finder":
 
             # Extract the top hit of the MyGene query.
             top_source_hit = source_hit[0]
+            # Extract the properly capitalized source species gene for displaying to the user later
+            source_gene = top_source_hit.get("symbol", [])
             # Extract the homologs for that top hit.
             homologs = top_source_hit.get("homologene", {})
             list_of_genes = homologs.get("genes", [])
@@ -76,7 +78,7 @@ elif which_tool == "Ortholog finder":
 
             # Display the ortholog found.
             st.write(
-                f"The {target_species} gene that is an ortholog of **{o_gene_symbol}** in {source_species} is "
+                f"The {target_species} gene that is an ortholog of **{source_gene}** in {source_species} is "
                 f"**{target_gene}**."
             )
 
