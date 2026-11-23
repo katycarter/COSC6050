@@ -1,0 +1,11 @@
+# Configuration Settings
+
+[theme]
+primaryColor = "#253237"
+backgroundColor = "#C2DFE3"
+secondaryBackgroundColor = "#E0FBFC"
+textColor = "#000000"
+
+[theme.sidebar]
+backgroundColor = "#E0FBFC"
+textColor = "#000000"
