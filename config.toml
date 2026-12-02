@@ -2,10 +2,11 @@
 
 [theme]
 primaryColor = "#253237"
-backgroundColor = "#C2DFE3"
-secondaryBackgroundColor = "#E0FBFC"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#C2DFE3"
 textColor = "#000000"
+font = "serif"
 
 [theme.sidebar]
-backgroundColor = "#E0FBFC"
+backgroundColor = "#C2DFE3"
 textColor = "#000000"
