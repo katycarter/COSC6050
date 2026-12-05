@@ -1,5 +1,0 @@
-python
-mygene
-numpy
-pandas
-streamlit
